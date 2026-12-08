@@ -37,14 +37,14 @@ jobs:
           $percent = [math]::Round(($passed / $total) * 100, 1)
 
           $lines = @(
-            "### Результаты тестирования (Test Results)",
-            "**Всего тестов:** $total | **Пройдено:** $passed | **Ошибок:** $failed | **Успешность:** $percent%",
+            "### Test Results",
+            "**Total:** $total | **Passed:** $passed | **Failed:** $failed | **Pass rate:** $percent%",
             "",
-            "| Тест | Статус |",
+            "| Test | Status |",
             "| :--- | :--- |",
-            "| Check DOCTYPE declaration | $(if ($t1) { '✅ Passed' } else { '❌ Failed' }) |",
-            "| Check title tag | $(if ($t2) { '✅ Passed' } else { '❌ Failed' }) |",
-            "| Check h1 header | $(if ($t3) { '✅ Passed' } else { '❌ Failed' }) |"
+            "| Check DOCTYPE declaration | $(if ($t1) { 'PASS' } else { 'FAIL' }) |",
+            "| Check title tag | $(if ($t2) { 'PASS' } else { 'FAIL' }) |",
+            "| Check h1 header | $(if ($t3) { 'PASS' } else { 'FAIL' }) |"
           )
 
           $lines | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
