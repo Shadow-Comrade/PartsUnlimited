@@ -1,0 +1,14 @@
+name: Lab 4 Runner Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-job:
+    runs-on: [self-hosted, my-laptop]
+    steps:
+      - name: Check Laptop Info
+        run: |
+          echo "Агент успешно запущен на моем ноутбуке!"
+          hostname
+          whoami
