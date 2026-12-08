@@ -26,10 +26,31 @@ jobs:
         run: |
           Write-Host "Running HTML tests..."
           $content = Get-Content dist/index.html -Raw
-          if ($content -match "<title>.*</title>") {
-            Write-Host "Test passed: title tag found!"
-          } else {
-            Write-Error "Test failed: title tag missing!"
+
+          $t1 = $content -match "<!DOCTYPE html>"
+          $t2 = $content -match "<title>.*</title>"
+          $t3 = $content -match "<h1>.*</h1>"
+
+          $total = 3
+          $passed = ([int]$t1 + [int]$t2 + [int]$t3)
+          $failed = $total - $passed
+          $percent = [math]::Round(($passed / $total) * 100, 1)
+
+          $lines = @(
+            "### Результаты тестирования (Test Results)",
+            "**Всего тестов:** $total | **Пройдено:** $passed | **Ошибок:** $failed | **Успешность:** $percent%",
+            "",
+            "| Тест | Статус |",
+            "| :--- | :--- |",
+            "| Check DOCTYPE declaration | $(if ($t1) { '✅ Passed' } else { '❌ Failed' }) |",
+            "| Check title tag | $(if ($t2) { '✅ Passed' } else { '❌ Failed' }) |",
+            "| Check h1 header | $(if ($t3) { '✅ Passed' } else { '❌ Failed' }) |"
+          )
+
+          $lines | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+          if ($failed -gt 0) {
+            Write-Error "Tests failed!"
             exit 1
           }
 
