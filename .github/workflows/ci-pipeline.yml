@@ -1,0 +1,41 @@
+name: PartsUnlimited-CI
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  BUILD_CONFIGURATION: Release
+  ARTIFACT_NAME: drop
+
+jobs:
+  build-and-test:
+    runs-on: [self-hosted, my-laptop]
+    steps:
+      - name: Get sources
+        uses: actions/checkout@v4
+
+      - name: Build project
+        run: |
+          Write-Host "Building in configuration: $env:BUILD_CONFIGURATION"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item index.html -Destination dist/index.html
+
+      - name: Run tests
+        run: |
+          Write-Host "Running HTML tests..."
+          $content = Get-Content dist/index.html -Raw
+          if ($content -match "<title>.*</title>") {
+            Write-Host "Test passed: title tag found!"
+          } else {
+            Write-Error "Test failed: title tag missing!"
+            exit 1
+          }
+
+      - name: Publish artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist/
+          retention-days: 30
